@@ -15,7 +15,6 @@
 //    You should have received a copy of the GNU General Public License
 //    along with DotNetToJScript.  If not, see <http://www.gnu.org/licenses/>.
 
-using NDesk.Options;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -151,11 +150,6 @@ namespace DotNetToJScript
         {
             try
             {
-                if (Environment.Version.Major != 2)
-                {
-                    WriteError("This tool should only be run on v2 of the CLR");
-                    Environment.Exit(1);
-                }
 
                 string output_file = null;
                 string entry_class_name = DEFAULT_ENTRY_CLASS_NAME;
@@ -164,36 +158,88 @@ namespace DotNetToJScript
                 bool scriptlet_moniker = false;
                 bool scriptlet_uninstall = false;
                 bool enable_debug = false;
-                RuntimeVersion version = RuntimeVersion.None;
+                RuntimeVersion version = RuntimeVersion.v4;
                 ScriptLanguage language = ScriptLanguage.JScript;
                 Guid clsid = Guid.Empty;
-
+                string assembly_path = null;
                 bool show_help = false;
 
-                OptionSet opts = new OptionSet() {
-                        { "n", "Build a script which only uses mscorlib.", v => mscorlib_only = v != null },
-                        { "m", "Build a scriptlet file in moniker format.", v => scriptlet_moniker = v != null },
-                        { "u", "Build a scriptlet file in uninstall format.", v => scriptlet_uninstall = v != null },
-                        { "d", "Enable debug output from script", v => enable_debug = v != null },
-                        { "l|lang=", String.Format("Specify script language to use ({0})",
-                                        GetEnumString(typeof(ScriptLanguage))), v => ParseEnum(v, out language) },
-                        { "v|ver=", String.Format("Specify .NET version to use ({0})", 
-                                        GetEnumString(typeof(RuntimeVersion))), v => ParseEnum(v, out version) },
-                        { "o=", "Specify output file (default is stdout).", v => output_file = v },
-                        { "c=", String.Format("Specify entry class name (default {0})", entry_class_name), v => entry_class_name = v },
-                        { "s=", "Specify file with additional script. 'o' is created instance.", v => additional_script = File.ReadAllText(v) },
-                        { "clsid=", "Specify a CLSID for the scriptlet", v => clsid = new Guid(v) },
-                        { "h|help",  "Show this message and exit", v => show_help = v != null },
-                };
+                int i = 0;
+                while (i < args.Length)
+                {
+                    if (args[i] == "-n")
+                    {
+                        mscorlib_only = true;
+                    }
+                    else if (args[i] == "-h" || args[i] == "--help")
+                    {
+                        show_help = true;
+                    }
+                    else if (args[i] == "-n")
+                    {
+                        scriptlet_moniker = true;
+                    }
+                    else if (args[i] == "-u")
+                    {
+                        scriptlet_uninstall = true;
+                    }
+                    else if (args[i] == "-d")
+                    {
+                        enable_debug = true;
+                    }
+                    else if (args[i] == "-o")
+                    {
+                        output_file = args[i + 1];
+                        i++;
+                    }
+                    else if (args[i] == "-l")
+                    {
+                        ParseEnum(args[i + 1], out language);
+                        i++;
+                    }
+                    else if (args[i] == "-c")
+                    {
+                        entry_class_name = args[i + 1];
+                        i++;
+                    }
+                    else if (args[i] == "-v")
+                    {
+                        ParseEnum(args[i + 1], out version);
+                    }
+                    else if (args[i] == "-g")
+                    {
+                        clsid = new Guid(args[i + 1]);
+                        i++;
+                    }
+                    else if (args[i] == "-s")
+                    {
+                        additional_script = args[i + 1];
+                        i++;
+                    }
+                    else
+                    {
+                        assembly_path = args[i];
+                    }
+                    i++;
+                }
 
-                string assembly_path = opts.Parse(args).FirstOrDefault();
                 if (!File.Exists(assembly_path) || show_help)
                 {
                     Console.Error.WriteLine(@"Usage: DotNetToJScript {0} [options] path\to\asm", VERSION);
                     Console.Error.WriteLine("Copyright (C) James Forshaw 2017. Licensed under GPLv3.");
                     Console.Error.WriteLine("Source code at https://github.com/tyranid/DotNetToJScript");
                     Console.Error.WriteLine("Options");
-                    opts.WriteOptionDescriptions(Console.Error);
+                    Console.Error.WriteLine("  -n                         Build a script which only uses mscorlib.");
+                    Console.Error.WriteLine("  -m                         Build a scriptlet file in moniker format.");
+                    Console.Error.WriteLine("  -u                         Build a scriptlet file in uninstall format.");
+                    Console.Error.WriteLine("  -d                         Enable debug output from script");
+                    Console.Error.WriteLine("  -l, --lang=VALUE           Specify script language to use (JScript, VBA, VBScript)");
+                    Console.Error.WriteLine("  -v, --ver=VALUE            Specify .NET version to use (None, v2, v4, Auto)");
+                    Console.Error.WriteLine("  -o=VALUE                   Specify output file (default is stdout).");
+                    Console.Error.WriteLine("  -c=VALUE                   Specify entry class name (default TestClass)");
+                    Console.Error.WriteLine("  -s=VALUE                   Specify file with additional script. 'o' is created instance.");
+                    Console.Error.WriteLine("      --clsid=VALUE          Specify a CLSID for the scriptlet.");
+                    Console.Error.WriteLine("  -h, --help                 Show this message and exit");
                     Environment.Exit(1);
                 }
 

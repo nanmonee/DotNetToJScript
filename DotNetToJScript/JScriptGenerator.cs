@@ -74,7 +74,7 @@ namespace DotNetToJScript
                 Array.Resize(ref serialized_object, length);
             }
 
-            string base64 = Convert.ToBase64String(serialized_object, Base64FormattingOptions.InsertLineBreaks);
+            string base64 = Convert.ToBase64String(serialized_object, Base64FormattingOptions.InsertLineBreaks).Replace("\r\n", Environment.NewLine);
             return base64.Split(new string[] { Environment.NewLine }, StringSplitOptions.None).Select(s => String.Format("\"{0}\"", s)).ToArray();
         }
 
@@ -83,7 +83,7 @@ namespace DotNetToJScript
             string[] lines = BinToBase64Lines(serialized_object);
 
             return GetScriptHeader(version, enable_debug) 
-                + Properties.Resources.jscript_template.Replace("%SERIALIZED%", String.Join("+"+Environment.NewLine, lines)).Replace("%CLASS%", entry_class_name).Replace("%ADDEDSCRIPT%", additional_script);
+                + Properties.Resources.jscript_template.Replace("%SERIALIZED%", String.Join("+" + Environment.NewLine, lines)).Replace("%CLASS%", entry_class_name).Replace("%ADDEDSCRIPT%", additional_script);
         }
     }
 }

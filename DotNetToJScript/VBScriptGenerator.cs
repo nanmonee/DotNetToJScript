@@ -77,7 +77,7 @@ namespace DotNetToJScript
             return GetScriptHeader(version, enable_debug)
                 + Properties.Resources.vbs_template.Replace(
                                             "%SERIALIZED%",
-                                            String.Join(Environment.NewLine + "s = s & ", lines)
+                                            String.Join("\ns = s & ", lines)
                                         ).Replace(
                                             "%CLASS%",
                                             entry_class_name
