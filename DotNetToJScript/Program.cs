@@ -17,6 +17,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -75,7 +76,7 @@ namespace DotNetToJScript
             return d;
         }
 
-        const string DEFAULT_ENTRY_CLASS_NAME = "TestClass";
+        const string DEFAULT_ENTRY_CLASS_NAME = "ClassLibrary1.Class1";
 
         static string CreateScriptlet(string script, string script_name, bool register_script, Guid clsid)
         {
